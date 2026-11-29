@@ -267,25 +267,14 @@ def run() -> None:
     from modules.face_analyser import initialize_face_analyser
     initialize_face_analyser()
 
-    # Pre-load all GPU models in a background thread so pressing Live is instant
-    import threading
-    def _preload_models():
-        try:
-            update_status('Pre-loading models...')
-            from modules.processors.frame.face_swapper import get_face_swapper
-            get_face_swapper()
-            from modules.face_restore import get_session as get_restore_session
-            if modules.globals.live_enhancer != 'Off':
-                get_restore_session(modules.globals.live_enhancer)
-            from modules.face_masks import _get_session as get_mask_session, OCCLUDER_MODEL, PARSER_MODEL
-            if modules.globals.face_mask_mode in ('Occlusion', 'Occlusion+Parser'):
-                get_mask_session(OCCLUDER_MODEL)
-            if modules.globals.face_mask_mode in ('Parser', 'Occlusion+Parser'):
-                get_mask_session(PARSER_MODEL)
-            update_status('Models loaded. Ready.')
-        except Exception as e:
-            print(f'[DLC.CORE] Model preload warning: {e}')
-    threading.Thread(target=_preload_models, daemon=True).start()
+    # Pre-load face swapper model so pressing Live doesn't freeze
+    try:
+        update_status('Loading face swap model...')
+        from modules.processors.frame.face_swapper import get_face_swapper
+        get_face_swapper()
+        update_status('Ready.')
+    except Exception as e:
+        print(f'[DLC.CORE] Model preload warning: {e}')
 
     if modules.globals.headless:
         start()
