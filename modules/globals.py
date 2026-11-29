@@ -97,20 +97,20 @@ face_forehead_var=0.1
 auto_rotate_value = True 
 auto_rotate_switch_main = None
 auto_rotate_switch_preview = None
-rotation_check_interval = 5
+rotation_check_interval = 10
 
-detection_frequency = 1 # Default to 3 (Balanced speed/accuracy)
+detection_frequency = 3 # Detect faces every 3rd frame (cached between), big speed gain
 
 # --- Speed / quality ---
 use_tensorrt = True          # Run models through TensorRT FP16 when CUDA is selected (see modules/accel.py)
 live_enhancer = 'GPEN-256'   # Face restoration after swap: 'Off', 'GPEN-256' or 'GPEN-512'
-enhancer_blend = 0.8         # 0..1, how much of the restored face is blended over the raw swap
-swap_sharpen = 0.3           # 0..1, unsharp-mask amount applied to the upscaled 128px swap output
+enhancer_blend = 0.95        # 0..1, high = more restored detail, looks sharper and more lifelike
+swap_sharpen = 0.4           # 0..1, unsharp-mask for crisp skin/eye detail from the 128px swap
 
 # --- Realism ---
 face_mask_mode = 'Occlusion' # 'Landmarks', 'Occlusion' (hands/hair/objects stay in front), 'Parser', 'Occlusion+Parser'
-tone_match = 0.5             # 0..1, how far the swapped face's skin tone moves toward the target's
-swap_resolution = 128        # 128, 256 or 512: pixel boost (256 = 4 swapper passes, 512 = 16)
+tone_match = 0.75            # 0..1, high = swapped face skin matches your real lighting/neck/ears
+swap_resolution = 128        # 128 for live speed (256/512 = 4x/16x slower, use for files only)
 temporal_smoothing = True    # Live: smooth landmark jitter between frames (One-Euro filter)
 live_mode = False            # set while the Live webcam preview runs
 # Image/video files are not real-time, so they get the slower, highest-quality settings
@@ -118,7 +118,7 @@ file_swap_resolution = 256   # pixel boost for files (Live uses swap_resolution)
 file_enhancer = 'GPEN-512'   # restorer for files when live_enhancer is not 'Off'
 live_background = 'None'     # Live virtual background: 'None', 'Blur', a built-in room or an image in backgrounds/
 matting_interval = 2         # Live background: refresh the person matte every N frames (1 = every frame)
-grain_match = True           # put the target's camera noise back on the (noise free) restored face
+grain_match = True           # match camera noise onto the restored face so it doesn't look too clean
 average_source_faces = False # Average all faces in the source image into one identity (several photos of one person)
 
 mask_target_option = "Both" # Add this line
