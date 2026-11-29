@@ -102,7 +102,7 @@ rotation_check_interval = 10
 detection_frequency = 3 # Detect faces every 3rd frame (cached between), big speed gain
 
 # --- Speed / quality ---
-use_tensorrt = True          # Run models through TensorRT FP16 when CUDA is selected (see modules/accel.py)
+use_tensorrt = False         # Disabled: TensorRT engine build freezes the UI on first run. Plain CUDA is fast enough.
 live_enhancer = 'GPEN-256'   # Face restoration after swap: 'Off', 'GPEN-256' or 'GPEN-512'
 enhancer_blend = 0.95        # 0..1, high = more restored detail, looks sharper and more lifelike
 swap_sharpen = 0.4           # 0..1, unsharp-mask for crisp skin/eye detail from the 128px swap
