@@ -103,12 +103,12 @@ detection_frequency = 3 # Detect faces every 3rd frame (cached between), big spe
 
 # --- Speed / quality ---
 use_tensorrt = False         # Disabled: TensorRT engine build freezes the UI on first run. Plain CUDA is fast enough.
-live_enhancer = 'Off'        # Disabled for speed: GPEN adds lag on first load. Swap + mouth mask is enough.
+live_enhancer = 'GPEN-256'   # Face restoration after swap: 'Off', 'GPEN-256' or 'GPEN-512'
 enhancer_blend = 0.95        # 0..1, high = more restored detail, looks sharper and more lifelike
 swap_sharpen = 0.4           # 0..1, unsharp-mask for crisp skin/eye detail from the 128px swap
 
 # --- Realism ---
-face_mask_mode = 'Landmarks' # Fastest mode, no extra model to load. Use 'Occlusion' if hands cover face.
+face_mask_mode = 'Occlusion' # 'Landmarks', 'Occlusion' (hands/hair/objects stay in front), 'Parser', 'Occlusion+Parser'
 tone_match = 0.75            # 0..1, high = swapped face skin matches your real lighting/neck/ears
 swap_resolution = 128        # 128 for live speed (256/512 = 4x/16x slower, use for files only)
 temporal_smoothing = True    # Live: smooth landmark jitter between frames (One-Euro filter)
