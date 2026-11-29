@@ -408,20 +408,24 @@ def _apply_mouth_masks(frame: Frame, target_faces: List[Face], mouth_masks: List
 
             min_x, min_y, max_x, max_y = mouth_box
             
-            # 1. Apply the standard mask swap (The logic remains the same)
+            # 1. Paste the original mouth back through the mask for sharp teeth/lips
             if max_x <= frame.shape[1] and max_y <= frame.shape[0]:
                 roi = frame[min_y:max_y, min_x:max_x]
-                if roi.shape[:2] == mouth_cutout.shape[:2]:
-                    # Resize cutout if shapes don't match (dynamic bounds)
-                    pass 
-                else:
-                    mouth_cutout = cv2.resize(mouth_cutout, (roi.shape[1], roi.shape[0]))
+                if roi.shape[:2] != mouth_cutout.shape[:2]:
+                    mouth_cutout = cv2.resize(mouth_cutout, (roi.shape[1], roi.shape[0]), interpolation=cv2.INTER_LANCZOS4)
 
                 color_corrected_mouth = apply_color_transfer(mouth_cutout, roi)
+                # Sharpen the mouth cutout so teeth stay crisp after color transfer
+                sharp_kernel = np.array([[0, -0.5, 0], [-0.5, 3, -0.5], [0, -0.5, 0]], dtype=np.float32)
+                color_corrected_mouth = cv2.filter2D(color_corrected_mouth, -1, sharp_kernel)
+                color_corrected_mouth = np.clip(color_corrected_mouth, 0, 255).astype(np.uint8)
+
                 region_mask = mouth_mask[min_y:max_y, min_x:max_x]
                 if len(region_mask.shape) == 2:
                     region_mask = region_mask[:, :, np.newaxis]
                 alpha = region_mask.astype(float) / 255.0
+                # Stronger alpha curve for a tighter blend at edges
+                alpha = np.power(alpha, 0.7)
                 blended = (color_corrected_mouth * alpha + roi * (1.0 - alpha)).astype(np.uint8)
                 frame[min_y:max_y, min_x:max_x] = blended
             
@@ -1910,14 +1914,17 @@ def create_hybrid_mouth_mask(face: Face, frame: Frame) -> Tuple[np.ndarray, np.n
         
         if mouth_roi.size > 0:
             hsv_roi = cv2.cvtColor(mouth_roi, cv2.COLOR_BGR2HSV)
-            # Red/Pink
+            # Red/Pink (lips/tongue)
             mask1 = cv2.inRange(hsv_roi, np.array([0, 60, 60]), np.array([15, 255, 255]))
             mask2 = cv2.inRange(hsv_roi, np.array([160, 60, 60]), np.array([180, 255, 255]))
-            # Dark Interior
+            # Dark Interior (inside mouth)
             mask3 = cv2.inRange(hsv_roi, np.array([0, 0, 0]), np.array([180, 255, 80]))
-            
+            # Teeth: bright, low saturation (white/off-white)
+            mask4 = cv2.inRange(hsv_roi, np.array([0, 0, 160]), np.array([180, 60, 255]))
+
             smart_mask_roi = cv2.bitwise_or(mask1, mask2)
             smart_mask_roi = cv2.bitwise_or(smart_mask_roi, mask3)
+            smart_mask_roi = cv2.bitwise_or(smart_mask_roi, mask4)
             
             smart_mask_full[r_min_y:r_max_y, r_min_x:r_max_x] = smart_mask_roi
             final_mask[r_min_y:r_max_y, r_min_x:r_max_x] = smart_mask_roi
