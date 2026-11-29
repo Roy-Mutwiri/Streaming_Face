@@ -16,7 +16,7 @@ from modules.typing import Face
 
 
 class OneEuroFilter:
-    def __init__(self, min_cutoff: float = 1.0, beta: float = 0.02, d_cutoff: float = 1.0):
+    def __init__(self, min_cutoff: float = 0.3, beta: float = 0.05, d_cutoff: float = 1.0):
         self.min_cutoff, self.beta, self.d_cutoff = min_cutoff, beta, d_cutoff
         self.value: Optional[np.ndarray] = None
         self.derivative: Optional[np.ndarray] = None
@@ -56,7 +56,7 @@ class _Track:
 class FaceSmoother:
     """Matches faces to tracks by position each frame and smooths their landmarks."""
 
-    def __init__(self, max_age: float = 0.5):
+    def __init__(self, max_age: float = 1.5):
         self.tracks: List[_Track] = []
         self.max_age = max_age
 
@@ -72,7 +72,7 @@ class FaceSmoother:
             center = np.array([(face.bbox[0] + face.bbox[2]) / 2, (face.bbox[1] + face.bbox[3]) / 2], dtype=np.float32)
             width = face.bbox[2] - face.bbox[0]
             track = min(unmatched, key=lambda t: np.linalg.norm(t.center - center), default=None)
-            if track is None or np.linalg.norm(track.center - center) > width * 0.5:
+            if track is None or np.linalg.norm(track.center - center) > width * 0.8:
                 track = _Track(center, now)
                 self.tracks.append(track)
             else:

@@ -44,14 +44,14 @@ BLUR_AMOUNT = 12
 # How many frames a face can be lost for before we stop tracking it (assuming 30 frames per second, this is 60 seconds)
 MAX_LOST_COUNT = 1800  # Assuming 30 fps, this is 60 seconds
 # How "sticky" the tracking is, meaning how likely it is to stick with the same face
-STICKINESS_FACTOR = 0.8  # Adjust this to change how "sticky" the tracking is
+STICKINESS_FACTOR = 1.2  # Higher = face stays locked on during head turns
 
 # How many frames in a row the first face has been lost
 first_face_lost_count: int = 0
 # How many frames in a row the second face has been lost
 second_face_lost_count: int = 0
 # A list that remembers the last 30 positions of a face
-face_position_history = deque(maxlen=30)  # Stores last 30 positions
+face_position_history = deque(maxlen=60)  # Stores last 60 positions for smoother tracking
 # When the last face swap happened
 last_swap_time = 0
 
